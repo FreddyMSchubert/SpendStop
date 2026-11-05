@@ -5,17 +5,26 @@
 	"scripts": {
 		"dev": "tsc-watch --onSuccess \"node dist/main.js\"",
 		"build": "tsc",
-		"start": "node dist/main.js"
+		"start": "node dist/main.js",
+		"db:generate": "drizzle-kit generate",
+		"db:migrate": "drizzle-kit migrate",
+		"db:studio": "drizzle-kit studio"
 	},
 	"dependencies": {
 		"@nestjs/common": "^12.3.3",
 		"@nestjs/core": "^12.3.3",
+		"@nestjs/drizzle": "^0.0.2",
 		"@nestjs/platform-express": "^12.3.3",
+		"better-sqlite3": "^13.0.3",
+		"dotenv": "^18.0.9",
+		"drizzle-orm": "^1.0.0-rc.5",
 		"reflect-metadata": "^0.2.2",
 		"rxjs": "^7.8.2"
 	},
 	"devDependencies": {
+		"@types/better-sqlite3": "^9.6.0",
 		"@types/node": "^26.6.6",
+		"drizzle-kit": "^1.0.0-rc.5",
 		"tsc-watch": "^7.2.1",
 		"typescript": "^7.0.2"
 	}
