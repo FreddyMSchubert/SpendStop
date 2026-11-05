@@ -1,0 +1,17 @@
+**/node_modules/
+**/.next/
+**/dist/
+**/build/
+**/out/
+**/coverage/
+**/.turbo/
+
+apps/api/drizzle/
+
+pnpm-lock.yaml
+*.tsbuildinfo
+
+.env
+.env.*
+
+**/next-env.d.ts

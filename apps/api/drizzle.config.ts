@@ -1,12 +1,18 @@
 /// <reference types="node" />
-import "dotenv/config";
-import { defineConfig } from "drizzle-kit";
+import 'dotenv/config';
+import { defineConfig } from 'drizzle-kit';
+
+const dbFileName = process.env.DB_FILE_NAME;
+
+if (!dbFileName) {
+	throw new Error('DB_FILE_NAME environment variable is missing');
+}
 
 export default defineConfig({
-    dialect: "sqlite",
-    schema: "./src/db/schema.ts",
-    out: "./drizzle",
-    dbCredentials: {
-        url: process.env.DB_FILE_NAME!,
-    },
+	schema: './src/db/schema.ts',
+	out: './drizzle',
+	dialect: 'sqlite',
+	dbCredentials: {
+		url: dbFileName,
+	},
 });

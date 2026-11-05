@@ -1,0 +1,17 @@
+#!/usr/bin/env sh
+set -eu
+
+pnpm exec lint-staged
+
+# schema change without migrations warning
+if git diff --cached --name-only --diff-filter=ACMR \
+    -- apps/api/src/db/schema.ts | grep -q .; then
+
+    if ! git diff --cached --name-only --diff-filter=ACMR \
+        -- apps/api/drizzle/ | grep -q .; then
+
+        echo "WARNING: Schema changed without a staged migration."
+        echo "Verify with: pnpm --dir apps/api db:generate"
+        echo "GitHub Actions will enforce migration consistency."
+    fi
+fi
