@@ -1,4 +1,4 @@
-.PHONY: dev dev-api dev-web run ru-api run-web build build-api build-web start start-api start-web
+.PHONY: dev dev-api dev-web run run-api run-web build build-api build-web start start-api start-web
 
 .DEFAULT_GOAL := dev
 dev:
