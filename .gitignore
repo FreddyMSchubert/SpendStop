@@ -37,3 +37,4 @@ logs/
 
 # Local tooling
 .cache/
+/node_modules/

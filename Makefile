@@ -4,9 +4,9 @@
 dev:
 	$(MAKE) -j2 dev-api dev-web
 dev-api:
-	cd apps/api && npm run dev
+	pnpm --dir apps/api dev
 dev-web:
-	cd apps/web && npm run dev
+	pnpm --dir apps/web dev
 
 run:
 	$(MAKE) build
@@ -21,13 +21,13 @@ run-web:
 build:
 	$(MAKE) -j2 build-api build-web
 build-api:
-	cd apps/api && npm run build
+	pnpm --dir apps/api build
 build-web:
-	cd apps/web && npm run build
+	pnpm --dir apps/web build
 
 start:
 	$(MAKE) -j2 start-api start-web
 start-api:
-	cd apps/api && npm run start
+	pnpm --dir apps/api start
 start-web:
-	cd apps/web && npm run start
+	pnpm --dir apps/web start
