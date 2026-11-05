@@ -1,0 +1,39 @@
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Linux
+*~
+.Trash-*
+
+# IDEs / Editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+
+# Local tooling
+.cache/
