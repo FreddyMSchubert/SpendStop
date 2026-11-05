@@ -8,6 +8,15 @@ class AppController {
     hello() {
         return { message: "Hello World" };
     }
+
+    @Get("/joke")
+    async joke() {
+        const response = await fetch(
+            "https://v2.jokeapi.dev/joke/Pun?blacklistFlags=nsfw,religious,political,racist,sexist,explicit&type=single",
+        );
+        const jokeJson = await response.json();
+        return jokeJson.joke;
+    }
 }
 
 @Module({
