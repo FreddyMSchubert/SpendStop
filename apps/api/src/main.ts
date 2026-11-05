@@ -14,8 +14,7 @@ class AppController {
         const response = await fetch(
             "https://v2.jokeapi.dev/joke/Pun?blacklistFlags=nsfw,religious,political,racist,sexist,explicit&type=single",
         );
-        const jokeJson = await response.json();
-        return jokeJson.joke;
+        return await response.json();
     }
 }
 
