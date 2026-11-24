@@ -15,6 +15,28 @@ export const users = sqliteTable(
 		check('name_length', sql`length(${table.name}) <= 32`),
 	],
 );
+export type User = typeof users.$inferSelect;
+export type NewUser = typeof users.$inferInsert;
+
+export const sessions = sqliteTable('sessions', {
+	token: text().notNull().unique().primaryKey(),
+	userId: text().references(() => users.id, {
+		onDelete: 'cascade',
+	}),
+	expiresAt: integer({ mode: 'timestamp' }).notNull(),
+});
+export type Session = typeof sessions.$inferSelect;
+export type NewSession = typeof sessions.$inferInsert;
+
+export const magicLinks = sqliteTable('magicLinks', {
+	token: text().notNull().unique().primaryKey(),
+	userId: text().references(() => users.id, {
+		onDelete: 'cascade',
+	}),
+	expiresAt: integer({ mode: 'timestamp' }).notNull(),
+});
+export type MagicLink = typeof magicLinks.$inferSelect;
+export type NewMagicLink = typeof magicLinks.$inferInsert;
 
 export const spendings = sqliteTable(
 	'spendings',
@@ -35,6 +57,5 @@ export const spendings = sqliteTable(
 		index('spendings_reminder_idx').on(table.reminderAt),
 	],
 );
-
 export type Spending = typeof spendings.$inferSelect;
 export type NewSpending = typeof spendings.$inferInsert;

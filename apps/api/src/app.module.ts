@@ -4,6 +4,7 @@ import { DrizzleModule } from '@nestjs/drizzle';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
 
 import { AppController } from './app.controller.js';
+import { UsersModule } from './users/users.module.js';
 
 const dbFileName = process.env.DB_FILE_NAME;
 if (!dbFileName) {
@@ -16,6 +17,7 @@ if (!dbFileName) {
 			drizzle,
 			connection: dbFileName,
 		}),
+		UsersModule,
 	],
 	controllers: [AppController],
 })
