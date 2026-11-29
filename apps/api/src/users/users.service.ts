@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { DbService } from '../db/db.service.js';
-import { magicLinks, users } from '../db/schema.js';
+import { magicLinks, User, users } from '../db/schema.js';
 import { Resend } from 'resend';
 
 @Injectable()
@@ -10,25 +10,45 @@ export class UsersService {
 
 	async signUp(email: string, name?: string): Promise<void> {
 		// Create the User
-		const [user] = await this.dbService.db.insert(users).values({ email, name }).returning();
+		await this.dbService.db
+			.insert(users)
+			.values({ email: email.toLowerCase(), name })
+			.returning();
+	}
+
+	async signIn(email: string): Promise<void> {
+		const user: User | undefined = await this.dbService.getUserFromEmail(email);
+		if (!user) {
+			throw new NotFoundException('No account found for this email.');
+		}
 
 		// Generate Magic Sign-in Link
 		const magicLinkToken = crypto.randomUUID();
-		const expirationDate = new Date();
-		expirationDate.setFullYear(expirationDate.getFullYear() + 1);
+		const tokenDurationMs = 15 * 60 * 1000; // 15 Minutes in ms
+		const expirationDate = new Date(new Date().getTime() + tokenDurationMs);
 		await this.dbService.db
 			.insert(magicLinks)
-			.values({ token: magicLinkToken, userId: user.id, expiresAt: expirationDate });
+			.values({ token: magicLinkToken, userId: user.id, expiresAt: expirationDate })
+			.onConflictDoUpdate({
+				target: magicLinks.userId,
+				set: { token: magicLinkToken, expiresAt: expirationDate },
+			});
 		const magicLink = new URL('/verify', process.env.FRONTEND_URL);
 		magicLink.searchParams.set('token', magicLinkToken);
 
 		// Send magic link email
 		const greeting = user.name ? `Hello, ${user.name}!` : 'Hello!';
-		await this.resend.emails.send({
+		const { error } = await this.resend.emails.send({
 			from: `SpendStop <${process.env.RESEND_SENDER_EMAIL}>`,
 			to: email,
 			subject: 'Sign in to SpendStop',
 			text: `${greeting} Click here to sign in: ${magicLink.toString()}. Do not share this link or email with anyone.`,
 		});
+		if (error) {
+			console.error(error);
+			throw new ServiceUnavailableException(
+				'Could not send the sign-in email. Please try again.',
+			);
+		}
 	}
 }

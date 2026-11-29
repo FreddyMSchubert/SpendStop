@@ -8,3 +8,8 @@ export class SignUpDto {
 	@IsString()
 	name?: string;
 }
+
+export class SignInDto {
+	@IsEmail()
+	email!: string;
+}

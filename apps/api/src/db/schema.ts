@@ -30,9 +30,12 @@ export type NewSession = typeof sessions.$inferInsert;
 
 export const magicLinks = sqliteTable('magicLinks', {
 	token: text().notNull().unique().primaryKey(),
-	userId: text().references(() => users.id, {
-		onDelete: 'cascade',
-	}),
+	userId: text()
+		.notNull()
+		.unique()
+		.references(() => users.id, {
+			onDelete: 'cascade',
+		}),
 	expiresAt: integer({ mode: 'timestamp' }).notNull(),
 });
 export type MagicLink = typeof magicLinks.$inferSelect;
