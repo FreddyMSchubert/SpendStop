@@ -7,6 +7,7 @@ import {
 import { DbService } from '../db/db.service.js';
 import { magicLinks, sessions, User, users } from '../db/schema.js';
 import { Resend } from 'resend';
+import { eq } from 'drizzle-orm';
 
 @Injectable()
 export class UsersService {
@@ -57,9 +58,9 @@ export class UsersService {
 		}
 	}
 
-	async verifyMagicLink(token: string): Promise<string> {
+	async verifyMagicLink(magicToken: string): Promise<string> {
 		const user: User | undefined =
-			await this.dbService.getUserFromMagicLinkAndInvalidateIt(token);
+			await this.dbService.getUserFromMagicLinkAndInvalidateIt(magicToken);
 		if (!user) {
 			throw new UnauthorizedException('Magic Link not found, expires, or user not found.');
 		}
@@ -72,5 +73,34 @@ export class UsersService {
 			.values({ token: sessionToken, userId: user.id, expiresAt: expirationDate });
 
 		return sessionToken;
+	}
+
+	async invalidateSession(sessionToken: string): Promise<void> {
+		await this.dbService.db.delete(sessions).where(eq(sessions.token, sessionToken));
+	}
+
+	async invalidateAllSessions(userId: string): Promise<void> {
+		await this.dbService.db.delete(sessions).where(eq(sessions.userId, userId));
+	}
+
+	async getUserFromSessionTokenIfValid(sessionToken?: string): Promise<User | undefined> {
+		if (!sessionToken) {
+			throw new UnauthorizedException('Session not found');
+		}
+
+		const [session] = await this.dbService.db
+			.select()
+			.from(sessions)
+			.where(eq(sessions.token, sessionToken));
+		if (!session) {
+			throw new UnauthorizedException('Session not found');
+		}
+
+		if (new Date() > session.expiresAt) {
+			await this.invalidateSession(sessionToken);
+			throw new UnauthorizedException('Session outdated, please reauthenticate.');
+		}
+
+		return this.dbService.getUserFromId(session.userId);
 	}
 }

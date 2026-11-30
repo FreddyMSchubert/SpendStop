@@ -20,9 +20,9 @@ api
 
 - [x] signup endpoint
 - [x] login endpoint: sends email with magic link & verify magic link endpoint
-- [ ] sign out & sign out everywhere endpoints
+- [x] magic link setup, one per user at a time, invalidated even if the user is already signed in and the magic link did nothing
+- [x] sign out & sign out everywhere endpoints
 - [ ] create new spending endpoint, also user acc based
-- [ ] magic link setup, one per user at a time, invalidated even if the user is already signed in and the magic link did nothing
 - [ ] send out automated purchase reminder emails, with an up-to-date magic link & product id
 - [ ] get certain spending details endpoint, authenticated with user account
 - [ ] get all spendings of a certain user

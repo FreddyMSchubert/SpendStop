@@ -22,7 +22,6 @@ export const sessions = sqliteTable('sessions', {
 	token: text().notNull().unique().primaryKey(),
 	userId: text()
 		.notNull()
-		.unique()
 		.references(() => users.id, {
 			onDelete: 'cascade',
 		}),
