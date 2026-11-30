@@ -22,7 +22,7 @@ api
 - [x] login endpoint: sends email with magic link & verify magic link endpoint
 - [x] magic link setup, one per user at a time, invalidated even if the user is already signed in and the magic link did nothing
 - [x] sign out & sign out everywhere endpoints
-- [ ] create new spending endpoint, also user acc based
+- [x] create new spending endpoint, also user acc based
 - [ ] send out automated purchase reminder emails, with an up-to-date magic link & product id
 - [ ] get certain spending details endpoint, authenticated with user account
 - [ ] get all spendings of a certain user
@@ -56,3 +56,17 @@ Expects: `{ token: "x" }`, where x is the magic link token.
 ### POST /users/sign-out
 
 ### POST /users/sign-out-everywhere
+
+Expects session.
+
+## Spendings
+
+### POST /spendings
+
+Expects session and `{ name: "", description: "", amount: 123, currency: "USD", url: "", reminderAt: x }`.
+
+- description and url are optional
+- name is between 1 and 64 characters long
+- description is less than 256 long
+- reminderAt is in ISO 8601 datetime format and must be in the future
+- amount is represented as value * 10000, so e.g. 4,50£ = 45000

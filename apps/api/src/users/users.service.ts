@@ -83,9 +83,12 @@ export class UsersService {
 		await this.dbService.db.delete(sessions).where(eq(sessions.userId, userId));
 	}
 
-	async getUserFromSessionTokenIfValid(sessionToken?: string): Promise<User | undefined> {
+	async getUserFromSessionTokenIfValid(sessionToken?: unknown): Promise<User> {
 		if (!sessionToken) {
 			throw new UnauthorizedException('Session not found');
+		}
+		if (typeof sessionToken != 'string') {
+			throw new UnauthorizedException('Malformed Session Token');
 		}
 
 		const [session] = await this.dbService.db
@@ -101,6 +104,11 @@ export class UsersService {
 			throw new UnauthorizedException('Session outdated, please reauthenticate.');
 		}
 
-		return this.dbService.getUserFromId(session.userId);
+		const user: User | undefined = await this.dbService.getUserFromId(session.userId);
+		if (!user) {
+			throw new NotFoundException('Account not found');
+		}
+
+		return user;
 	}
 }

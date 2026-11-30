@@ -52,15 +52,12 @@ export class UsersController {
 
 	@Post('/sign-out')
 	@HttpCode(200)
-	async signOut(
-		@Cookies('session') sessionToken: unknown,
-		@Res({ passthrough: true }) res: Response,
-	) {
-		if (typeof sessionToken != 'string') {
-			throw new UnauthorizedException('Malformed Session Token');
+	async signOut(@Cookies('session') sessionToken: unknown) {
+		if (typeof sessionToken !== 'string') {
+			throw new UnauthorizedException('Invalid session token');
 		}
+		await this.usersService.getUserFromSessionTokenIfValid(sessionToken);
 		await this.usersService.invalidateSession(sessionToken);
-		res.clearCookie('session', SESSION_COOKIE_OPTIONS);
 	}
 
 	@Post('sign-out-everywhere')
@@ -69,13 +66,8 @@ export class UsersController {
 		@Cookies('session') sessionToken: unknown,
 		@Res({ passthrough: true }) res: Response,
 	) {
-		if (typeof sessionToken != 'string') {
-			throw new UnauthorizedException('Malformed Session Token');
-		}
 		const user = await this.usersService.getUserFromSessionTokenIfValid(sessionToken);
-		if (user != undefined) {
-			await this.usersService.invalidateAllSessions(user.id);
-			res.clearCookie('session', SESSION_COOKIE_OPTIONS);
-		}
+		await this.usersService.invalidateAllSessions(user.id);
+		res.clearCookie('session', SESSION_COOKIE_OPTIONS);
 	}
 }

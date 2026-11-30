@@ -5,6 +5,7 @@ import { DbModule } from '../db/db.module.js';
 
 @Module({
 	imports: [DbModule],
+	exports: [UsersService],
 	controllers: [UsersController],
 	providers: [UsersService],
 })

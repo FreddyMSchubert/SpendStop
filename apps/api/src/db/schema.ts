@@ -54,6 +54,9 @@ export const spendings = sqliteTable(
 			}),
 		name: text('name').notNull(),
 		description: text('description'),
+		amount: integer('amount').notNull(),
+		currency: text('currency').notNull(),
+		url: text('url'),
 		reminderAt: integer('reminder_at', { mode: 'timestamp' }).notNull(),
 	},
 	(table) => [
