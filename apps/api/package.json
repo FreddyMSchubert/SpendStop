@@ -27,6 +27,7 @@
 	},
 	"devDependencies": {
 		"@types/better-sqlite3": "^9.6.0",
+		"@types/express": "^5.0.6",
 		"@types/node": "^26.6.6",
 		"drizzle-kit": "1.0.0-rc.5",
 		"tsc-watch": "^7.2.1",

@@ -13,3 +13,8 @@ export class SignInDto {
 	@IsEmail()
 	email!: string;
 }
+
+export class VerifyMagicLinkDto {
+	@IsString()
+	token!: string;
+}

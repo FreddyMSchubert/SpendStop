@@ -19,7 +19,7 @@ web
 api
 
 - [x] signup endpoint
-- [ ] login endpoint: sends email with magic link & verify magic link endpoint
+- [x] login endpoint: sends email with magic link & verify magic link endpoint
 - [ ] sign out & sign out everywhere endpoints
 - [ ] create new spending endpoint, also user acc based
 - [ ] magic link setup, one per user at a time, invalidated even if the user is already signed in and the magic link did nothing
@@ -45,39 +45,14 @@ Returns: `{ joke: "x" }`, where x is a random joke.
 
 Expects: `{ email: "x", name: "y" }`, where the name is optional.
 
-Returns:
-
-- 200: `{ status: "success" }`, and sends an email with a magic link to the user
-- errors
-
 ### POST /users/sign-in
 
 Expects: `{ email: "x" }`
-
-Returns:
-
-- 200: `{ status: "success" }`, and sends an email with a magic link to the user
-- errors
 
 ### POST /users/verify-magic-link
 
 Expects: `{ token: "x" }`, where x is the magic link token.
 
-Returns:
-
-- 200: `{ status: "success" }`, and sets an account cookie
-- errors
-
 ### POST /users/sign-out
 
-Returns:
-
-- 200: `{ status: "success" }`, and removes the account cookie
-- errors
-
 ### POST /users/sign-out-everywhere
-
-Returns:
-
-- 200: `{ status: "success" }`, and stops all account sessions
-- errors

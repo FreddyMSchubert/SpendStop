@@ -20,9 +20,12 @@ export type NewUser = typeof users.$inferInsert;
 
 export const sessions = sqliteTable('sessions', {
 	token: text().notNull().unique().primaryKey(),
-	userId: text().references(() => users.id, {
-		onDelete: 'cascade',
-	}),
+	userId: text()
+		.notNull()
+		.unique()
+		.references(() => users.id, {
+			onDelete: 'cascade',
+		}),
 	expiresAt: integer({ mode: 'timestamp' }).notNull(),
 });
 export type Session = typeof sessions.$inferSelect;

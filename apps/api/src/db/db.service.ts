@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import Database from 'better-sqlite3';
 import { drizzle } from 'drizzle-orm/better-sqlite3';
-import { User, users } from './schema.js';
+import { magicLinks, User, users } from './schema.js';
 import { eq } from 'drizzle-orm';
 
 @Injectable()
@@ -20,5 +20,21 @@ export class DbService {
 			.from(users)
 			.where(eq(users.email, email.toLowerCase()));
 		return user;
+	}
+
+	async getUserFromId(userId: string): Promise<User | undefined> {
+		const [user] = await this.db.select().from(users).where(eq(users.id, userId));
+		return user;
+	}
+
+	async getUserFromMagicLinkAndInvalidateIt(token: string): Promise<User | undefined> {
+		const [magicLinkRow] = await this.db
+			.delete(magicLinks)
+			.where(eq(magicLinks.token, token))
+			.returning();
+		if (magicLinkRow && new Date() <= magicLinkRow.expiresAt) {
+			return this.getUserFromId(magicLinkRow.userId);
+		}
+		return undefined;
 	}
 }

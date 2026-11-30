@@ -1,6 +1,11 @@
-import { Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import {
+	Injectable,
+	NotFoundException,
+	ServiceUnavailableException,
+	UnauthorizedException,
+} from '@nestjs/common';
 import { DbService } from '../db/db.service.js';
-import { magicLinks, User, users } from '../db/schema.js';
+import { magicLinks, sessions, User, users } from '../db/schema.js';
 import { Resend } from 'resend';
 
 @Injectable()
@@ -50,5 +55,22 @@ export class UsersService {
 				'Could not send the sign-in email. Please try again.',
 			);
 		}
+	}
+
+	async verifyMagicLink(token: string): Promise<string> {
+		const user: User | undefined =
+			await this.dbService.getUserFromMagicLinkAndInvalidateIt(token);
+		if (!user) {
+			throw new UnauthorizedException('Magic Link not found, expires, or user not found.');
+		}
+
+		const sessionToken = crypto.randomUUID();
+		const expirationDate = new Date();
+		expirationDate.setFullYear(expirationDate.getFullYear() + 1);
+		await this.dbService.db
+			.insert(sessions)
+			.values({ token: sessionToken, userId: user.id, expiresAt: expirationDate });
+
+		return sessionToken;
 	}
 }
