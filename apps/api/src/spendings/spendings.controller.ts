@@ -1,11 +1,24 @@
-import { Body, Controller, Cookies, HttpCode, Post } from '@nestjs/common';
+import {
+	Body,
+	Controller,
+	Cookies,
+	Get,
+	HttpCode,
+	NotFoundException,
+	Post,
+	Query,
+} from '@nestjs/common';
 import { SpendingsService } from './spendings.service.js';
 import { NewSpendingDto } from './spendings.dto.js';
 import { UsersService } from '../users/users.service.js';
+import { spendings } from '../db/schema.js';
+import { DbService } from '../db/db.service.js';
+import { and, eq } from 'drizzle-orm';
 
 @Controller('/spendings')
 export class SpendingsController {
 	constructor(
+		private readonly dbService: DbService,
 		private readonly spendingsService: SpendingsService,
 		private readonly usersService: UsersService,
 	) {}
@@ -23,5 +36,28 @@ export class SpendingsController {
 			body.url,
 			body.reminderAt,
 		);
+	}
+
+	@Get()
+	@HttpCode(200)
+	async getSpending(@Cookies('session') sessionToken: unknown, @Query('id') spendingId: number) {
+		const user = await this.usersService.getUserFromSessionTokenIfValid(sessionToken);
+		const [spending] = await this.dbService.db
+			.select({
+				id: spendings.id,
+				name: spendings.name,
+				description: spendings.description,
+				amount: spendings.amount,
+				currency: spendings.currency,
+				url: spendings.url,
+				reminderAt: spendings.reminderAt,
+			})
+			.from(spendings)
+			.where(and(eq(spendings.id, spendingId), eq(spendings.userId, user.id)));
+		if (!spending) {
+			throw new NotFoundException('No spending with this id found for your user');
+		}
+
+		return spending;
 	}
 }

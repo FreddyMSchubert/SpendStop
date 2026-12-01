@@ -25,8 +25,9 @@ api
 - [x] create new spending endpoint, also user acc based
 - [x] send out automated purchase reminder emails, with an up-to-date magic link & product id
 - [x] allow multiple active magic links per user, restricting to 1 breaks too much stuff
-- [ ] get certain spending details endpoint, authenticated with user account
+- [x] get certain spending details endpoint, authenticated with user account
 - [ ] get all spendings of a certain user
+- [ ] UUIds as spending pkey to obscure how many spendings our service maintains
 
 # API DOCS
 
@@ -71,3 +72,9 @@ Expects session and `{ name: "", description: "", amount: 123, currency: "USD", 
 - description is less than 256 long
 - reminderAt is in ISO 8601 datetime format and must be in the future
 - amount is represented as value * 10000, so e.g. 4,50£ = 45000
+
+### GET /spendings
+
+Expects: session and `{ id: x }`, where x is the spendings id.
+
+Returns: The same json as POST /spendings takes as input
