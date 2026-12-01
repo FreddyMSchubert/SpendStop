@@ -58,6 +58,7 @@ export const spendings = sqliteTable(
 		currency: text('currency').notNull(),
 		url: text('url'),
 		reminderAt: integer('reminder_at', { mode: 'timestamp' }).notNull(),
+		reminderSent: integer({ mode: 'boolean' }).notNull().default(false),
 	},
 	(table) => [
 		check('spending_name_length', sql`length(${table.name}) <= 64`),

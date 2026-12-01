@@ -1,0 +1,1 @@
+ALTER TABLE `spendings` ADD `reminderSent` integer DEFAULT false NOT NULL;

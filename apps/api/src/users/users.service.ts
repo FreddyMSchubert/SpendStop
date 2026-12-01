@@ -22,13 +22,7 @@ export class UsersService {
 			.returning();
 	}
 
-	async signIn(email: string): Promise<void> {
-		const user: User | undefined = await this.dbService.getUserFromEmail(email);
-		if (!user) {
-			throw new NotFoundException('No account found for this email.');
-		}
-
-		// Generate Magic Sign-in Link
+	async createNewMagicLinkFor(user: User): Promise<string> {
 		const magicLinkToken = crypto.randomUUID();
 		const tokenDurationMs = 15 * 60 * 1000; // 15 Minutes in ms
 		const expirationDate = new Date(new Date().getTime() + tokenDurationMs);
@@ -39,8 +33,18 @@ export class UsersService {
 				target: magicLinks.userId,
 				set: { token: magicLinkToken, expiresAt: expirationDate },
 			});
+		return magicLinkToken;
+	}
+
+	async signIn(email: string): Promise<void> {
+		const user: User | undefined = await this.dbService.getUserFromEmail(email);
+		if (!user) {
+			throw new NotFoundException('No account found for this email.');
+		}
+
+		// Generate Magic Sign-in Link
 		const magicLink = new URL('/verify', process.env.FRONTEND_URL);
-		magicLink.searchParams.set('token', magicLinkToken);
+		magicLink.searchParams.set('token', await this.createNewMagicLinkFor(user));
 
 		// Send magic link email
 		const greeting = user.name ? `Hello, ${user.name}!` : 'Hello!';
@@ -62,7 +66,7 @@ export class UsersService {
 		const user: User | undefined =
 			await this.dbService.getUserFromMagicLinkAndInvalidateIt(magicToken);
 		if (!user) {
-			throw new UnauthorizedException('Magic Link not found, expires, or user not found.');
+			throw new UnauthorizedException('Magic Link not found, expired, or user not found.');
 		}
 
 		const sessionToken = crypto.randomUUID();

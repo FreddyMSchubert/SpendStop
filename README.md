@@ -23,7 +23,8 @@ api
 - [x] magic link setup, one per user at a time, invalidated even if the user is already signed in and the magic link did nothing
 - [x] sign out & sign out everywhere endpoints
 - [x] create new spending endpoint, also user acc based
-- [ ] send out automated purchase reminder emails, with an up-to-date magic link & product id
+- [x] send out automated purchase reminder emails, with an up-to-date magic link & product id
+- [ ] allow multiple active magic links per user, restricting to 1 breaks too much stuff
 - [ ] get certain spending details endpoint, authenticated with user account
 - [ ] get all spendings of a certain user
 
