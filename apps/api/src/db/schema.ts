@@ -34,7 +34,6 @@ export const magicLinks = sqliteTable('magicLinks', {
 	token: text().notNull().unique().primaryKey(),
 	userId: text()
 		.notNull()
-		.unique()
 		.references(() => users.id, {
 			onDelete: 'cascade',
 		}),

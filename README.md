@@ -24,7 +24,7 @@ api
 - [x] sign out & sign out everywhere endpoints
 - [x] create new spending endpoint, also user acc based
 - [x] send out automated purchase reminder emails, with an up-to-date magic link & product id
-- [ ] allow multiple active magic links per user, restricting to 1 breaks too much stuff
+- [x] allow multiple active magic links per user, restricting to 1 breaks too much stuff
 - [ ] get certain spending details endpoint, authenticated with user account
 - [ ] get all spendings of a certain user
 

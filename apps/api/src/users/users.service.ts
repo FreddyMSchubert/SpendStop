@@ -7,7 +7,7 @@ import {
 import { DbService } from '../db/db.service.js';
 import { magicLinks, sessions, User, users } from '../db/schema.js';
 import { Resend } from 'resend';
-import { eq } from 'drizzle-orm';
+import { eq, lt } from 'drizzle-orm';
 
 @Injectable()
 export class UsersService {
@@ -23,16 +23,16 @@ export class UsersService {
 	}
 
 	async createNewMagicLinkFor(user: User): Promise<string> {
+		// clean old magic links
+		await this.dbService.db.delete(magicLinks).where(lt(magicLinks.expiresAt, new Date()));
+
+		// create new magic link
 		const magicLinkToken = crypto.randomUUID();
 		const tokenDurationMs = 15 * 60 * 1000; // 15 Minutes in ms
 		const expirationDate = new Date(new Date().getTime() + tokenDurationMs);
 		await this.dbService.db
 			.insert(magicLinks)
-			.values({ token: magicLinkToken, userId: user.id, expiresAt: expirationDate })
-			.onConflictDoUpdate({
-				target: magicLinks.userId,
-				set: { token: magicLinkToken, expiresAt: expirationDate },
-			});
+			.values({ token: magicLinkToken, userId: user.id, expiresAt: expirationDate });
 		return magicLinkToken;
 	}
 
