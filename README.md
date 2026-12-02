@@ -26,7 +26,7 @@ api
 - [x] send out automated purchase reminder emails, with an up-to-date magic link & product id
 - [x] allow multiple active magic links per user, restricting to 1 breaks too much stuff
 - [x] get certain spending details endpoint, authenticated with user account
-- [ ] get all spendings of a certain user
+- [x] get all spendings of a certain user
 - [ ] UUIds as spending pkey to obscure how many spendings our service maintains
 
 # API DOCS
@@ -75,6 +75,6 @@ Expects session and `{ name: "", description: "", amount: 123, currency: "USD", 
 
 ### GET /spendings
 
-Expects: session and `{ id: x }`, where x is the spendings id.
+Expects: session. Optionally `{ id: x }`, where x is the spendings id to get only that spending.
 
-Returns: The same json as POST /spendings takes as input
+Returns: The same json as POST /spendings takes as input. One large array of all spendings, or only a specific spnding if an id was specified.

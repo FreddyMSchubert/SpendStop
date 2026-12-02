@@ -5,6 +5,7 @@ import {
 	Get,
 	HttpCode,
 	NotFoundException,
+	ParseIntPipe,
 	Post,
 	Query,
 } from '@nestjs/common';
@@ -40,9 +41,13 @@ export class SpendingsController {
 
 	@Get()
 	@HttpCode(200)
-	async getSpending(@Cookies('session') sessionToken: unknown, @Query('id') spendingId: number) {
+	async getSpending(
+		@Cookies('session') sessionToken: unknown,
+		@Query('id', new ParseIntPipe({ optional: true })) spendingId?: number,
+	) {
 		const user = await this.usersService.getUserFromSessionTokenIfValid(sessionToken);
-		const [spending] = await this.dbService.db
+
+		const results = await this.dbService.db
 			.select({
 				id: spendings.id,
 				name: spendings.name,
@@ -53,11 +58,21 @@ export class SpendingsController {
 				reminderAt: spendings.reminderAt,
 			})
 			.from(spendings)
-			.where(and(eq(spendings.id, spendingId), eq(spendings.userId, user.id)));
-		if (!spending) {
-			throw new NotFoundException('No spending with this id found for your user');
+			.where(
+				and(
+					eq(spendings.userId, user.id),
+					spendingId !== undefined ? eq(spendings.id, spendingId) : undefined,
+				),
+			);
+
+		if (spendingId !== undefined) {
+			if (!results.length) {
+				throw new NotFoundException('No spending with this id found for your user');
+			}
+
+			return results[0];
 		}
 
-		return spending;
+		return results;
 	}
 }
